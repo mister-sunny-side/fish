@@ -1,0 +1,33 @@
+{{- /*
+  Turbo Streams: small responses to form posts that change parts of the
+  current page in place. Each <turbo-stream> names an action and the DOM id
+  it applies to. See https://turbo.hotwired.dev/handbook/streams
+*/ -}}
+
+{{- /* Data: store.Story */ -}}
+{{define "upvoted" -}}
+<turbo-stream action="replace" target="story_{{.ID}}_score">
+  <template>{{template "story_score" .}}</template>
+</turbo-stream>
+{{end}}
+
+{{- /* Data: CommentCreated */ -}}
+{{define "comment_created" -}}
+<turbo-stream action="remove" target="comments_empty"></turbo-stream>
+<turbo-stream action="append" target="comments">
+  <template>{{template "comment" .Comment}}</template>
+</turbo-stream>
+<turbo-stream action="replace" target="story_{{.Story.ID}}_comment_count">
+  <template>{{template "story_comment_count" .Story}}</template>
+</turbo-stream>
+<turbo-stream action="replace" target="comment_form">
+  <template>{{template "comment_form" .Form}}</template>
+</turbo-stream>
+{{end}}
+
+{{- /* Data: CommentForm with Errors set */ -}}
+{{define "comment_invalid" -}}
+<turbo-stream action="replace" target="comment_form">
+  <template>{{template "comment_form" .}}</template>
+</turbo-stream>
+{{end}}

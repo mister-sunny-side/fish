@@ -1,0 +1,344 @@
+/*
+  Fish: one small stylesheet, no build step.
+  Mobile-first; the same CSS serves browsers and the Hotwire Native shell.
+  The shell adds class="native" to <body> (see templates/layout.tmpl).
+*/
+
+:root {
+  color-scheme: light dark;
+
+  --bg: #f7f8f8;
+  --surface: #ffffff;
+  --text: #17202a;
+  --muted: #5d6b78;
+  --border: #dfe4e8;
+  --accent: #0b7285;
+  --accent-text: #ffffff;
+  --danger: #b42318;
+
+  --radius: 8px;
+  --gap: 1rem;
+  --measure: 46rem;
+  --tap: 44px; /* minimum comfortable touch target */
+
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.45;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1418;
+    --surface: #171e24;
+    --text: #e6eaed;
+    --muted: #9aa7b2;
+    --border: #2a343d;
+    --accent: #3bc9db;
+    --accent-text: #06262c;
+    --danger: #ff8a80;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+a {
+  color: inherit;
+}
+
+h1,
+h2,
+p,
+ol {
+  margin: 0;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Site header (browsers only) */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  padding: 0 max(var(--gap), env(safe-area-inset-right)) 0 max(var(--gap), env(safe-area-inset-left));
+  padding-top: env(safe-area-inset-top);
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.brand {
+  font-weight: 700;
+  font-size: 1.1rem;
+  text-decoration: none;
+}
+
+.site-header nav {
+  display: flex;
+  margin-left: auto;
+}
+
+.site-header nav a {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 0.75rem;
+  text-decoration: none;
+  opacity: 0.85;
+}
+
+.site-header nav a:hover,
+.site-header nav a[aria-current="page"] {
+  opacity: 1;
+}
+
+.site-header nav a[aria-current="page"] {
+  font-weight: 600;
+  box-shadow: inset 0 -3px 0 currentColor;
+}
+
+/* Page body */
+
+main {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: var(--gap) max(var(--gap), env(safe-area-inset-right)) calc(var(--gap) * 2)
+    max(var(--gap), env(safe-area-inset-left));
+}
+
+.page-title {
+  font-size: 1.3rem;
+  margin-bottom: var(--gap);
+}
+
+/* The native navigation bar already shows the screen title. */
+.native .page-title {
+  display: none;
+}
+
+.native-actions {
+  margin-bottom: var(--gap);
+}
+
+.empty {
+  color: var(--muted);
+  padding: var(--gap) 0;
+}
+
+/* Stories */
+
+.stories {
+  list-style: none;
+  padding: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.story {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding: 0.5rem 0.75rem 0.5rem 0.25rem;
+}
+
+.stories .story + .story {
+  border-top: 1px solid var(--border);
+}
+
+.story-detail {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.story-main {
+  min-width: 0;
+  padding-top: 0.55rem;
+}
+
+.story-title {
+  font-size: 1rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.story-detail .story-title {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.story-title a {
+  text-decoration: none;
+}
+
+.story-title a:hover {
+  text-decoration: underline;
+}
+
+.host,
+.meta,
+.hint {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.meta {
+  margin-top: 0.15rem;
+}
+
+.meta a {
+  white-space: nowrap;
+}
+
+.text {
+  margin-top: 0.6rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.vote button {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.vote button:hover,
+.vote button:focus-visible {
+  color: var(--accent);
+}
+
+/* Comments */
+
+.comments {
+  margin-top: calc(var(--gap) * 1.5);
+}
+
+.comments h2 {
+  font-size: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.comment-list {
+  list-style: none;
+  padding: 0;
+  margin-top: var(--gap);
+}
+
+.comment {
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.comment .text {
+  margin-top: 0.25rem;
+}
+
+/* Forms */
+
+.form {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.3rem;
+}
+
+label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+input[type="text"],
+input[type="url"],
+textarea {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  font-size: 1rem; /* 16px or more stops iOS zooming the page on focus */
+}
+
+textarea {
+  resize: vertical;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.error {
+  color: var(--danger);
+  font-size: 0.85rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  min-height: var(--tap);
+  padding: 0 1.1rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Error page */
+
+.error-page {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+  padding: calc(var(--gap) * 2) 0;
+}
+
+.error-page h1 {
+  font-size: 1.3rem;
+}

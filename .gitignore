@@ -1,0 +1,15 @@
+# Go
+/bin/
+
+# iOS: the Xcode project and Info.plist are generated from ios/project.yml
+/ios/Fish.xcodeproj/
+/ios/Fish/Info.plist
+/ios/build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+
+# OS and editors
+.DS_Store
+.idea/
+.vscode/

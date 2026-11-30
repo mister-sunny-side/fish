@@ -1,0 +1,25 @@
+{{define "content"}}
+{{- with .Data}}
+    <article class="story story-detail" id="story_{{.Story.ID}}">
+      {{template "upvote_form" .Story}}
+      <div class="story-main">
+        <h1 class="story-title">{{template "story_title" .Story}}</h1>
+        {{template "story_meta" .Story}}
+        {{- if .Story.Text}}
+        <div class="text">{{.Story.Text}}</div>
+        {{- end}}
+      </div>
+    </article>
+
+    <section class="comments" aria-labelledby="comments_heading">
+      <h2 id="comments_heading">Comments</h2>
+      {{template "comment_form" .Form}}
+      <ol id="comments" class="comment-list">
+        {{- range .Comments}}{{template "comment" .}}{{end}}
+      </ol>
+      {{- if not .Comments}}
+      <p id="comments_empty" class="empty">No comments yet.</p>
+      {{- end}}
+    </section>
+{{- end}}
+{{end}}

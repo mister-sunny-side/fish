@@ -1,0 +1,42 @@
+{{define "content"}}
+{{- with .Data}}
+    <h1 class="page-title">Submit a story</h1>
+    <form class="form" method="post" action="/stories">
+      <div class="field">
+        <label for="story_title">Title</label>
+        <input id="story_title" name="title" type="text" value="{{.Form.Title}}" required maxlength="{{maxTitleLen}}"
+          {{- if .Errors.title}} aria-invalid="true" aria-describedby="story_title_error"{{end}}>
+        {{- with .Errors.title}}
+        <p class="error" id="story_title_error">{{.}}</p>
+        {{- end}}
+      </div>
+      <div class="field">
+        <label for="story_url">URL</label>
+        <input id="story_url" name="url" type="url" inputmode="url" value="{{.Form.URL}}" maxlength="{{maxURLLen}}"
+          placeholder="https://" autocapitalize="none" spellcheck="false"
+          {{- if .Errors.url}} aria-invalid="true" aria-describedby="story_url_error"{{end}}>
+        {{- with .Errors.url}}
+        <p class="error" id="story_url_error">{{.}}</p>
+        {{- end}}
+      </div>
+      <div class="field">
+        <label for="story_text">Text <span class="hint">(optional if there's a URL)</span></label>
+        <textarea id="story_text" name="text" rows="5" maxlength="{{maxTextLen}}"
+          {{- if .Errors.text}} aria-invalid="true" aria-describedby="story_text_error"{{end}}>{{.Form.Text}}</textarea>
+        {{- with .Errors.text}}
+        <p class="error" id="story_text_error">{{.}}</p>
+        {{- end}}
+      </div>
+      <div class="field">
+        <label for="story_by">Name <span class="hint">(optional)</span></label>
+        <input id="story_by" name="by" type="text" value="{{.Form.By}}" maxlength="{{maxByLen}}"
+          autocomplete="nickname" autocapitalize="none" spellcheck="false"
+          {{- if .Errors.by}} aria-invalid="true" aria-describedby="story_by_error"{{end}}>
+        {{- with .Errors.by}}
+        <p class="error" id="story_by_error">{{.}}</p>
+        {{- end}}
+      </div>
+      <button type="submit" class="button">Submit</button>
+    </form>
+{{- end}}
+{{end}}

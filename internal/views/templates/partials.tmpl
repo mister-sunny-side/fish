@@ -1,0 +1,75 @@
+{{- /*
+  Partials shared by pages and Turbo Streams.
+
+  Anything a stream replaces has a stable DOM id built from the record's ID
+  (story_7_score, comment_form, ...). Pages and streams render the same
+  partial, so the two can't drift apart.
+*/ -}}
+
+{{define "story_item"}}
+<li class="story" id="story_{{.ID}}">
+  {{template "upvote_form" .}}
+  <div class="story-main">
+    <h2 class="story-title">{{template "story_title" .}}</h2>
+    {{template "story_meta" .}}
+  </div>
+</li>
+{{end}}
+
+{{define "story_title" -}}
+<a href="{{.Link}}"{{if .URL}} rel="noopener nofollow ugc"{{end}}>{{.Title}}</a>
+{{- with host .URL}} <span class="host">({{.}})</span>{{end}}
+{{- end}}
+
+{{define "story_meta" -}}
+<p class="meta">
+  {{template "story_score" .}} by {{.By}}
+  <time datetime="{{rfc3339 .CreatedAt}}">{{timeAgo .CreatedAt}}</time>
+  · <a href="{{.Path}}">{{template "story_comment_count" .}}</a>
+</p>
+{{- end}}
+
+{{define "story_score" -}}
+<span id="story_{{.ID}}_score">{{.Points}} {{plural .Points "point"}}</span>
+{{- end}}
+
+{{define "story_comment_count" -}}
+<span id="story_{{.ID}}_comment_count">{{.CommentCount}} {{plural .CommentCount "comment"}}</span>
+{{- end}}
+
+{{- /* A plain form: Turbo submits it with fetch and gets a stream back; without JavaScript it posts and follows the redirect. */ -}}
+{{define "upvote_form" -}}
+<form class="vote" method="post" action="{{.Path}}/upvote">
+  <button type="submit" aria-label="Upvote" title="Upvote">▲</button>
+</form>
+{{- end}}
+
+{{define "comment"}}
+<li class="comment" id="comment_{{.ID}}">
+  <p class="meta">{{.By}} <time datetime="{{rfc3339 .CreatedAt}}">{{timeAgo .CreatedAt}}</time></p>
+  <div class="text">{{.Text}}</div>
+</li>
+{{end}}
+
+{{define "comment_form"}}
+<form id="comment_form" class="form" method="post" action="/stories/{{.StoryID}}/comments">
+  <div class="field">
+    <label for="comment_text">Add a comment</label>
+    <textarea id="comment_text" name="text" rows="4" required maxlength="{{maxTextLen}}"
+      {{- if .Errors.text}} aria-invalid="true" aria-describedby="comment_text_error"{{end}}>{{.Text}}</textarea>
+    {{- with .Errors.text}}
+    <p class="error" id="comment_text_error">{{.}}</p>
+    {{- end}}
+  </div>
+  <div class="field">
+    <label for="comment_by">Name <span class="hint">(optional)</span></label>
+    <input id="comment_by" name="by" type="text" value="{{.By}}" maxlength="{{maxByLen}}"
+      autocomplete="nickname" autocapitalize="none" spellcheck="false"
+      {{- if .Errors.by}} aria-invalid="true" aria-describedby="comment_by_error"{{end}}>
+    {{- with .Errors.by}}
+    <p class="error" id="comment_by_error">{{.}}</p>
+    {{- end}}
+  </div>
+  <button type="submit" class="button">Add comment</button>
+</form>
+{{end}}

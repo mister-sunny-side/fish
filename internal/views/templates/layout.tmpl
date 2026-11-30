@@ -1,0 +1,30 @@
+{{define "layout" -}}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  {{- /* The native shell shows <title> in its navigation bar, so it gets the bare screen name. */}}
+  <title>{{.Title}}{{if not .Native}} · Fish{{end}}</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <script type="module" src="{{.TurboSrc}}"></script>
+</head>
+<body{{if .Native}} class="native"{{end}}>
+  {{- if not .Native}}
+  {{- /* The native shell has its own tab bar and navigation bar, so the site header is web-only. */}}
+  <header class="site-header">
+    <a class="brand" href="/">Fish</a>
+    <nav aria-label="Main">
+      <a href="/"{{if eq .Nav "top"}} aria-current="page"{{end}}>Top</a>
+      <a href="/newest"{{if eq .Nav "new"}} aria-current="page"{{end}}>New</a>
+      <a href="/submit"{{if eq .Nav "submit"}} aria-current="page"{{end}}>Submit</a>
+    </nav>
+  </header>
+  {{- end}}
+  <main>
+    {{- template "content" .}}
+  </main>
+</body>
+</html>
+{{end}}

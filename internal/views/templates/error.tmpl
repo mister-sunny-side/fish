@@ -1,0 +1,9 @@
+{{define "content"}}
+{{- with .Data}}
+    <div class="error-page">
+      <h1>{{.Message}}</h1>
+      <p class="meta">Error {{.Status}}</p>
+      <p><a class="button" href="/">Back to top stories</a></p>
+    </div>
+{{- end}}
+{{end}}

@@ -1,0 +1,16 @@
+{{define "content"}}
+{{- with .Data}}
+    <h1 class="visually-hidden">{{.Heading}}</h1>
+    {{- if $.Native}}
+    {{- /* The web header is hidden in the native shell, so offer its one action here. /submit opens as a modal sheet there. */}}
+    <p class="native-actions"><a class="button" href="/submit">Submit a story</a></p>
+    {{- end}}
+    {{- if .Stories}}
+    <ol class="stories">
+      {{- range .Stories}}{{template "story_item" .}}{{end}}
+    </ol>
+    {{- else}}
+    <p class="empty">No stories yet. <a href="/submit">Submit the first one.</a></p>
+    {{- end}}
+{{- end}}
+{{end}}

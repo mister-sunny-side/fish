@@ -1,0 +1,25 @@
+{
+  "settings": {},
+  "rules": [
+    {
+      "patterns": [
+        ".*"
+      ],
+      "properties": {
+        "context": "default",
+        "pull_to_refresh_enabled": true
+      },
+      "comment": "Every screen is a normal pushed screen unless a later rule says otherwise."
+    },
+    {
+      "patterns": [
+        "/submit$"
+      ],
+      "properties": {
+        "context": "modal",
+        "pull_to_refresh_enabled": false
+      },
+      "comment": "Present the submit form as a modal sheet."
+    }
+  ]
+}
