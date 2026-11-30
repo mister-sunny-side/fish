@@ -1,0 +1,81 @@
+# Builds everything on a macOS runner: the Go server and the iOS shell.
+#
+# The jobs call the same Makefile targets used locally. Standard GitHub-hosted
+# runners are free for public repositories, macOS included.
+
+name: macOS build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    name: Go server
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-go@v6
+        with:
+          # go.mod sets the minimum Go version; CI builds with the current one.
+          go-version: stable
+          # There is no go.sum to key a cache on: the server has no dependencies.
+          cache: false
+
+      - name: Format, vet and test
+        run: make check
+
+      - name: Build
+        run: make build
+
+      - name: Upload the server binary
+        uses: actions/upload-artifact@v6
+        with:
+          name: fish-server-macos
+          path: bin/fish
+          if-no-files-found: error
+          retention-days: 14
+
+  ios:
+    name: iOS app (simulator)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Show the Xcode version
+        run: xcodebuild -version
+
+      - name: Install XcodeGen
+        run: command -v xcodegen >/dev/null || brew install xcodegen
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+
+      # Generates the Xcode project, builds for the simulator without code
+      # signing, and checks the path configuration made it into the bundle.
+      - name: Build
+        run: make ios-build
+
+      # Zip first: artifact uploads don't keep file permissions.
+      - name: Zip the app
+        run: ditto -c -k --keepParent ios/build/Build/Products/Debug-iphonesimulator/Fish.app Fish-simulator.zip
+
+      - name: Upload the simulator app
+        uses: actions/upload-artifact@v6
+        with:
+          name: fish-ios-simulator
+          path: Fish-simulator.zip
+          if-no-files-found: error
+          retention-days: 14
