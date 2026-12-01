@@ -10,25 +10,34 @@ The server is the product. The iOS app is a thin shell around it, so most change
 
 This is a scaffold: enough to run, read and build on. See [Status](#status) for what it doesn't do yet.
 
-## Run the server
+## Set up
 
-Needs Go 1.24 or newer. There are no other dependencies.
+The tools are pinned in [`mise.toml`](mise.toml). With [mise](https://mise.jdx.dev) installed:
 
 ```sh
-make run     # http://localhost:8080
-make dev     # same, but templates and CSS are re-read from disk on every request
-make check   # gofmt, go vet and the tests
+mise install   # Go, plus XcodeGen on macOS
+mise tasks     # list the tasks
+```
+
+Xcode isn't managed by mise; install it from the App Store. Without mise, install Go 1.24 or newer (and XcodeGen for the app) yourself and use the matching `make` targets: every mise task runs one.
+
+## Run the server
+
+```sh
+mise run dev     # http://localhost:8080, re-reading templates and CSS on every request
+mise run run     # same, using the templates embedded in the binary
+mise run check   # gofmt, go vet and the tests
 ```
 
 The server starts with a few demo stories. Data lives in memory and is gone when the process stops.
 
 ## Run the iOS app
 
-Needs a Mac with Xcode 15 or newer and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
+Needs a Mac with Xcode 15 or newer, plus `mise install` for [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
 ```sh
-make run        # in one terminal: the app needs the server
-make ios-open   # in another: generates the Xcode project and opens it
+mise run dev        # in one terminal: the app needs the server
+mise run ios:open   # in another: generates the Xcode project and opens it
 ```
 
 Pick a simulator in Xcode and press Run. The simulator shares the Mac's network, so the app finds the server at `localhost:8080`.
@@ -36,8 +45,8 @@ Pick a simulator in Xcode and press Run. The simulator shares the Mac's network,
 To build from the command line, or to point the app at a different server:
 
 ```sh
-make ios-build
-make ios-build FISH_BASE_URL=https://fish.example.com
+mise run ios:build
+FISH_BASE_URL=https://fish.example.com mise run ios:build
 ```
 
 [docs/development.md](docs/development.md) covers running on a phone.
@@ -53,6 +62,8 @@ make ios-build FISH_BASE_URL=https://fish.example.com
 | `pathconfig/` | The navigation rules shared by the server and the iOS app |
 | `ios/` | The Hotwire Native shell: four Swift files and an XcodeGen spec |
 | `docs/` | [Architecture](docs/architecture.md) and [development](docs/development.md) notes |
+| `mise.toml` | Pinned tool versions and tasks |
+| `Makefile` | The commands the tasks run |
 | `.github/workflows/macos.yml` | Builds the server and the iOS app on a macOS runner |
 
 ## How it works
@@ -74,7 +85,7 @@ Everything also works without JavaScript: the forms fall back to plain posts and
 - **Go server**: formatting, `go vet`, tests with the race detector, then a build. Uploads the binary.
 - **iOS app**: generates the Xcode project, builds for the simulator without code signing, and checks the navigation rules are in the app bundle. Uploads the `.app` as a zip.
 
-Both jobs call the Makefile, so `make check` and `make ios-build` reproduce them locally.
+Both jobs install the tools from `mise.toml` and run the same tasks, so `mise run check` and `mise run ios:build` reproduce them locally.
 
 ## Status
 

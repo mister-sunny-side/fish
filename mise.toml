@@ -1,0 +1,55 @@
+# Development environment for Fish, managed by mise: https://mise.jdx.dev
+#
+#   mise install       # install the pinned tools below
+#   mise tasks         # list the tasks
+#   mise run dev       # run the server
+#
+# CI installs the same tools from this file, so local and CI builds match.
+# The tasks call the Makefile, which stays the single place commands are
+# defined; `make` keeps working for anyone not using mise.
+
+[tools]
+go = "1.27"
+# macOS only. Generates ios/Fish.xcodeproj from ios/project.yml.
+# Xcode itself comes from the App Store or xcodes, not mise.
+xcodegen = { version = "2.49.0", os = ["macos"] }
+
+[tasks.run]
+description = "Run the server on http://localhost:8080"
+run = "make run"
+
+[tasks.dev]
+description = "Run the server, re-reading templates and CSS from disk on every request"
+run = "make dev"
+
+[tasks.build]
+description = "Build the server binary into bin/"
+run = "make build"
+
+[tasks.test]
+description = "Run the Go tests"
+run = "make test"
+
+[tasks.check]
+description = "Check formatting, vet and test (what CI runs for the server)"
+run = "make check"
+
+[tasks.fmt]
+description = "Format the Go code"
+run = "make fmt"
+
+[tasks."ios:gen"]
+description = "Generate ios/Fish.xcodeproj from ios/project.yml"
+run = "make ios-gen"
+
+[tasks."ios:build"]
+description = "Build the iOS app for the simulator (set FISH_BASE_URL to point it elsewhere)"
+run = "make ios-build"
+
+[tasks."ios:open"]
+description = "Generate the iOS project and open it in Xcode"
+run = "make ios-open"
+
+[tasks.clean]
+description = "Remove build output and the generated Xcode project"
+run = "make clean"

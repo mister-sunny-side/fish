@@ -2,24 +2,31 @@
 
 How to run, change and test Fish day to day. For how the pieces fit together, see [architecture.md](architecture.md).
 
-## Prerequisites
+## Setup
+
+Tool versions are pinned in `mise.toml`. Install [mise](https://mise.jdx.dev), then from the repository root:
+
+```sh
+mise install   # Go everywhere, XcodeGen on macOS
+mise tasks     # list the tasks
+```
 
 | For | You need |
 | --- | --- |
-| The server | Go 1.24 or newer |
-| The iOS app | A Mac with Xcode 15 or newer, and XcodeGen (`brew install xcodegen`) |
+| The server | Go, from `mise install` |
+| The iOS app | A Mac with Xcode 15 or newer from the App Store, and XcodeGen from `mise install` |
 
-Run `make` on its own to list every task.
+Every mise task runs a Makefile target of a similar name (`mise run ios:build` runs `make ios-build`), so without mise you can install the tools yourself and use `make`. Run `make` on its own to list its targets. To change a tool version, edit `mise.toml`; CI picks it up on the next run.
 
 ## The server
 
 ```sh
-make dev
+mise run dev
 ```
 
 This starts the server on <http://localhost:8080> in dev mode: templates and CSS are read from disk on every request, so edits to anything under `internal/views/` show on reload. Changes to Go code need a restart.
 
-`make run` does the same using the templates embedded in the binary, as production would.
+`mise run run` does the same using the templates embedded in the binary, as production would.
 
 ### Settings
 
@@ -34,8 +41,8 @@ Dev mode looks for `internal/views` relative to the working directory, so start 
 ### Tests
 
 ```sh
-make test    # the tests, with the race detector
-make check   # gofmt, go vet and the tests: what CI runs
+mise run test    # the tests, with the race detector
+mise run check   # gofmt, go vet and the tests: what CI runs
 ```
 
 | Package | What its tests cover |
@@ -65,13 +72,13 @@ curl -A 'Hotwire Native iOS; Turbo Native iOS;' http://localhost:8080/
 ### In the simulator
 
 ```sh
-make run        # terminal 1: the server
-make ios-open   # terminal 2: generate the Xcode project and open it
+mise run dev        # terminal 1: the server
+mise run ios:open   # terminal 2: generate the Xcode project and open it
 ```
 
 Choose a simulator and press Run. The simulator uses the Mac's network, so `localhost:8080` reaches the server.
 
-The Xcode project is generated from `ios/project.yml` and is not checked in. After changing the spec, or adding or removing Swift files, run `make ios-gen` again. Make project changes in `project.yml`, not in Xcode: edits made in Xcode's project settings are overwritten by the next generation.
+The Xcode project is generated from `ios/project.yml` and is not checked in. After changing the spec, or adding or removing Swift files, run `mise run ios:gen` again. Make project changes in `project.yml`, not in Xcode: edits made in Xcode's project settings are overwritten by the next generation.
 
 In a Debug build, Hotwire Native logs its navigation activity to the Xcode console.
 
@@ -83,12 +90,12 @@ A phone can't reach the Mac's `localhost`, and device builds must be signed. Bot
 
 2. **Sign the build.** Change `PRODUCT_BUNDLE_IDENTIFIER` from the placeholder to an identifier you own, and add your `DEVELOPMENT_TEAM` beside it. A free Apple ID is enough to run on your own phone; TestFlight needs the paid developer program.
 
-Then run `make ios-open`, choose the phone as the destination and press Run.
+Then run `mise run ios:open`, choose the phone as the destination and press Run.
 
 ### From the command line
 
 ```sh
-make ios-build
+mise run ios:build
 ```
 
 This generates the project and builds for the simulator without code signing, exactly as CI does. The app lands in `ios/build/Build/Products/Debug-iphonesimulator/Fish.app`. To run it in a booted simulator:
@@ -126,7 +133,7 @@ Add a `HotwireTab` in `ios/Fish/Tabs.swift` and include it in `all`. The server 
 
 ## The build pipeline
 
-`.github/workflows/macos.yml` runs `make check`, `make build` and `make ios-build` on a macOS runner for every push to `main` and every pull request. It can also be started by hand from the repository's Actions tab.
+`.github/workflows/macos.yml` installs the tools from `mise.toml` and runs `mise run check`, `mise run build` and `mise run ios:build` on a macOS runner for every push to `main` and every pull request. It can also be started by hand from the repository's Actions tab.
 
 Each run keeps two artifacts for 14 days:
 
@@ -135,10 +142,10 @@ Each run keeps two artifacts for 14 days:
 
 ## Troubleshooting
 
-**The app shows an error page or a blank screen.** The server isn't reachable. Check `make run` is running and that `FISH_BASE_URL` matches where it listens.
+**The app shows an error page or a blank screen.** The server isn't reachable. Check the server is running and that `FISH_BASE_URL` matches where it listens.
 
 **The submit form opens as a normal screen instead of a sheet.** The navigation rules didn't load. Check the Xcode console for path configuration messages, and that <http://localhost:8080/configurations/ios_v1.json> returns the rules.
 
-**`make ios-build` says `ios_v1.json` is missing.** The app bundle was built without the navigation rules. Check the `sources` list in `ios/project.yml` still includes `../pathconfig/ios_v1.json`.
+**`mise run ios:build` says `ios_v1.json` is missing.** The app bundle was built without the navigation rules. Check the `sources` list in `ios/project.yml` still includes `../pathconfig/ios_v1.json`.
 
-**Template edits don't show up.** Use `make dev`, not `make run`, and start it from the repository root.
+**Template edits don't show up.** Use `mise run dev`, not `mise run run`, and start it from the repository root.

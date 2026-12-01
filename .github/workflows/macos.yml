@@ -1,7 +1,8 @@
 # Builds everything on a macOS runner: the Go server and the iOS shell.
 #
-# The jobs call the same Makefile targets used locally. Standard GitHub-hosted
-# runners are free for public repositories, macOS included.
+# Tools come from mise.toml and the jobs run the same mise tasks used
+# locally. Standard GitHub-hosted runners are free for public repositories,
+# macOS included.
 
 name: macOS build
 
@@ -26,18 +27,14 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - uses: actions/setup-go@v6
-        with:
-          # go.mod sets the minimum Go version; CI builds with the current one.
-          go-version: stable
-          # There is no go.sum to key a cache on: the server has no dependencies.
-          cache: false
+      # Installs the tools pinned in mise.toml, so CI matches local builds.
+      - uses: jdx/mise-action@v5
 
       - name: Format, vet and test
-        run: make check
+        run: mise run check
 
       - name: Build
-        run: make build
+        run: mise run build
 
       - name: Upload the server binary
         uses: actions/upload-artifact@v6
@@ -57,16 +54,13 @@ jobs:
       - name: Show the Xcode version
         run: xcodebuild -version
 
-      - name: Install XcodeGen
-        run: command -v xcodegen >/dev/null || brew install xcodegen
-        env:
-          HOMEBREW_NO_AUTO_UPDATE: "1"
-          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+      # Installs XcodeGen (and Go) at the versions pinned in mise.toml.
+      - uses: jdx/mise-action@v5
 
       # Generates the Xcode project, builds for the simulator without code
       # signing, and checks the path configuration made it into the bundle.
       - name: Build
-        run: make ios-build
+        run: mise run ios:build
 
       # Zip first: artifact uploads don't keep file permissions.
       - name: Zip the app

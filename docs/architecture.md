@@ -241,16 +241,16 @@ flowchart LR
 
     subgraph server["Job: Go server"]
         direction TB
-        check["make check<br/>gofmt, vet, tests with -race"] --> build["make build"] --> bin["Artifact:<br/>fish-server-macos"]
+        tools["mise install<br/>from mise.toml"] --> check["mise run check<br/>gofmt, vet, tests with -race"] --> build["mise run build"] --> bin["Artifact:<br/>fish-server-macos"]
     end
 
     subgraph ios["Job: iOS app"]
         direction TB
-        gen["xcodegen generate"] --> xcb["xcodebuild<br/>simulator, unsigned"] --> verify["Check ios_v1.json<br/>is in the bundle"] --> appzip["Artifact:<br/>fish-ios-simulator"]
+        itools["mise install<br/>from mise.toml"] --> gen["xcodegen generate"] --> xcb["xcodebuild<br/>simulator, unsigned"] --> verify["Check ios_v1.json<br/>is in the bundle"] --> appzip["Artifact:<br/>fish-ios-simulator"]
     end
 ```
 
-The jobs call Makefile targets, so the pipeline and a developer's machine run identical commands.
+Both jobs install their tools from `mise.toml` and run mise tasks, so the pipeline and a developer's machine use the same tool versions and run identical commands.
 
 Two notes on runners:
 
