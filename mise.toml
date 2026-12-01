@@ -50,6 +50,10 @@ run = "make ios-build"
 description = "Generate the iOS project and open it in Xcode"
 run = "make ios-open"
 
+[tasks."ios:device"]
+description = "Set up signing and this Mac's address for a phone build, then open Xcode"
+run = "make ios-device"
+
 [tasks.clean]
 description = "Remove build output and the generated Xcode project"
 run = "make clean"

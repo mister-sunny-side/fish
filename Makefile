@@ -8,14 +8,16 @@ BIN         := bin/fish
 IOS_DERIVED := ios/build
 IOS_APP     := $(IOS_DERIVED)/Build/Products/Debug-iphonesimulator/Fish.app
 
-# Where the iOS app looks for the server. Override for a phone or a deploy:
+# Where the iOS app looks for the server. It defaults to ios/Config.xcconfig
+# (localhost, for the simulator), or ios/Local.xcconfig if `make ios-device`
+# wrote one. Override for a single build:
 #   make ios-build FISH_BASE_URL=https://fish.example.com
-FISH_BASE_URL ?= http://localhost:8080
+FISH_BASE_URL ?=
 
-.PHONY: help run dev build test check fmt ios-gen ios-build ios-open clean
+.PHONY: help run dev build test check fmt ios-gen ios-build ios-open ios-device clean
 
 help: ## List the available tasks
-	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  %-10s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  %-12s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
 run: ## Run the server on http://localhost:8080
 	go run ./cmd/fish
@@ -50,12 +52,19 @@ ios-build: ios-gen ## Build the iOS app for the simulator (needs Xcode)
 		-derivedDataPath $(IOS_DERIVED) \
 		-quiet \
 		CODE_SIGNING_ALLOWED=NO \
-		FISH_BASE_URL=$(FISH_BASE_URL)
+		$(if $(FISH_BASE_URL),FISH_BASE_URL=$(FISH_BASE_URL))
 	@test -f $(IOS_APP)/ios_v1.json || { echo "ios_v1.json is missing from $(IOS_APP)"; exit 1; }
-	@echo "Built $(IOS_APP)"
+	@url="$$(plutil -extract FishBaseURL raw $(IOS_APP)/Info.plist)"; \
+	case "$$url" in http://?*|https://?*) ;; *) echo "FishBaseURL in the app is '$$url', not a URL"; exit 1;; esac; \
+	echo "Built $(IOS_APP) (server: $$url)"
 
 ios-open: ios-gen ## Generate the iOS project and open it in Xcode
 	open ios/Fish.xcodeproj
 
+ios-device: ## Set up signing and this Mac's address for a phone, then open Xcode
+	scripts/ios-device-setup.sh
+	$(MAKE) ios-open
+
 clean: ## Remove build output and the generated Xcode project
 	rm -rf bin $(IOS_DERIVED) ios/Fish.xcodeproj ios/Fish/Info.plist
+	@echo "Kept ios/Local.xcconfig if present; delete it to go back to simulator settings."

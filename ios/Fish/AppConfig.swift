@@ -3,8 +3,8 @@ import Foundation
 enum AppConfig {
     /// Where the Fish server lives.
     ///
-    /// Set at build time by the `FISH_BASE_URL` build setting in
-    /// `ios/project.yml`, which lands in Info.plist as `FishBaseURL`.
+    /// Set at build time by the `FISH_BASE_URL` build setting (see
+    /// `ios/Config.xcconfig`), which lands in Info.plist as `FishBaseURL`.
     static let baseURL: URL = {
         guard
             let string = Bundle.main.object(forInfoDictionaryKey: "FishBaseURL") as? String,
@@ -12,7 +12,7 @@ enum AppConfig {
             url.scheme != nil,
             url.host != nil
         else {
-            fatalError("FishBaseURL in Info.plist is missing or not a URL. Check FISH_BASE_URL in ios/project.yml.")
+            fatalError("FishBaseURL in Info.plist is missing or not a URL. Check FISH_BASE_URL in ios/Config.xcconfig or ios/Local.xcconfig.")
         }
         return url
     }()

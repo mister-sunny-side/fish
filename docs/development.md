@@ -84,13 +84,31 @@ In a Debug build, Hotwire Native logs its navigation activity to the Xcode conso
 
 ### On a phone
 
-A phone can't reach the Mac's `localhost`, and device builds must be signed. Both are settings in `ios/project.yml`:
+One-time setup on the Mac: open Xcode > Settings > Accounts and add your Apple ID. A free one works.
 
-1. **Point the app at an address the phone can reach.** Set `FISH_BASE_URL` to the Mac's address on the local network, such as `http://192.168.1.20:8080`, with the server running on the Mac. A deployed server over HTTPS works too. Plain HTTP is allowed for local-network addresses only.
+Then, with the phone on the same Wi-Fi as the Mac:
 
-2. **Sign the build.** Change `PRODUCT_BUNDLE_IDENTIFIER` from the placeholder to an identifier you own, and add your `DEVELOPMENT_TEAM` beside it. A free Apple ID is enough to run on your own phone; TestFlight needs the paid developer program.
+```sh
+mise run dev         # terminal 1: the server
+mise run ios:device  # terminal 2: configure the phone build and open Xcode
+```
 
-Then run `mise run ios:open`, choose the phone as the destination and press Run.
+`ios:device` writes `ios/Local.xcconfig`, which is not checked in, with:
+
+- the server address `http://<your Mac's name>.local:8080`, which the phone can reach on your network
+- your signing team, read from the Apple Development certificate Xcode created
+- a bundle identifier unique to you, `tech.sunnyside.fish.<your username>`
+
+Override any of them with `FISH_BASE_URL`, `DEVELOPMENT_TEAM` or `FISH_BUNDLE_ID`, for example `FISH_BASE_URL=https://fish.example.com mise run ios:device`. The file survives regenerating the project; delete it to go back to simulator settings.
+
+In Xcode, plug the phone in, choose it as the destination and press Run. The first time, on the phone:
+
+1. Tap **Trust** when asked to trust the Mac.
+2. Turn on **Settings > Privacy & Security > Developer Mode**, which restarts the phone.
+3. If the app won't open, approve your Apple ID under **Settings > General > VPN & Device Management**.
+4. Tap **Allow** when Fish asks to find devices on your local network.
+
+After that, **Window > Devices and Simulators > Connect via network** in Xcode lets you install without the cable. With a free Apple ID the app stops launching after 7 days; run it from Xcode again to renew it.
 
 ### From the command line
 
@@ -142,7 +160,7 @@ Each run keeps two artifacts for 14 days:
 
 ## Troubleshooting
 
-**The app shows an error page or a blank screen.** The server isn't reachable. Check the server is running and that `FISH_BASE_URL` matches where it listens.
+**The app shows an error page or a blank screen.** The server isn't reachable. Check the server is running. On a phone, check it's on the same Wi-Fi as the Mac, that you allowed local network access, and that macOS allowed incoming connections to the server.
 
 **The submit form opens as a normal screen instead of a sheet.** The navigation rules didn't load. Check the Xcode console for path configuration messages, and that <http://localhost:8080/configurations/ios_v1.json> returns the rules.
 

@@ -224,7 +224,7 @@ No Swift code describes this flow. It falls out of one JSON rule and standard HT
 
 ### Configuration
 
-The server's address is the `FISH_BASE_URL` build setting in `ios/project.yml`. It lands in Info.plist and `AppConfig.swift` reads it at launch. The default, `http://localhost:8080`, suits the simulator. App Transport Security is relaxed for local-network hosts only, so development can use plain HTTP while anything else must be HTTPS.
+The server's address is the `FISH_BASE_URL` build setting. `ios/Config.xcconfig` sets it to `http://localhost:8080` for the simulator, and an optional, uncommitted `ios/Local.xcconfig` written by `mise run ios:device` overrides it with the Mac's local address for phone builds, along with the signing team. It lands in Info.plist and `AppConfig.swift` reads it at launch. App Transport Security is relaxed for local-network hosts only, so development can use plain HTTP while anything else must be HTTPS.
 
 ### Project generation
 
