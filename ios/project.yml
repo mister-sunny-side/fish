@@ -58,6 +58,8 @@ targets:
         # can talk to a development server. Anything else must be https.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
+        # Shown when a phone build first talks to a server on the Mac.
+        NSLocalNetworkUsageDescription: Fish connects to a development server on your local network.
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait

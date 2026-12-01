@@ -46,6 +46,10 @@ run = "make ios-gen"
 description = "Build the iOS app for the simulator (set FISH_BASE_URL to point it elsewhere)"
 run = "make ios-build"
 
+[tasks."ios:device"]
+description = "Build, install and launch the app on a plugged-in iPhone (set DEVELOPMENT_TEAM)"
+run = "make ios-device"
+
 [tasks."ios:open"]
 description = "Generate the iOS project and open it in Xcode"
 run = "make ios-open"
