@@ -61,9 +61,33 @@ ios-build: ios-gen ## Build the iOS app for the simulator (needs Xcode)
 ios-open: ios-gen ## Generate the iOS project and open it in Xcode
 	open ios/Fish.xcodeproj
 
-ios-device: ## Set up signing and this Mac's address for a phone, then open Xcode
+# The phone to install on: the first connected one, unless IOS_DEVICE is set
+# to a UDID. Only looked up when ios-device runs.
+IOS_DEVICE     ?= $(shell xcrun devicectl list devices --hide-default-columns --columns udid --hide-headers --filter "State == 'connected'" 2>/dev/null | head -1)
+IOS_DEVICE_APP := $(IOS_DERIVED)/Build/Products/Debug-iphoneos/Fish.app
+
+# Builds for the phone itself rather than generic/platform=iOS, so Xcode can
+# register it with the team, which a free Apple ID needs in order to sign.
+ios-device: ## Set up signing and this Mac's address, then build, install and launch on a plugged-in iPhone
 	scripts/ios-device-setup.sh
-	$(MAKE) ios-open
+	@test -n "$(IOS_DEVICE)" || { echo "No connected iPhone found. Plug it in, unlock it and trust this Mac."; exit 1; }
+	$(MAKE) ios-gen
+	xcodebuild build \
+		-project ios/Fish.xcodeproj \
+		-scheme Fish \
+		-configuration Debug \
+		-destination 'id=$(IOS_DEVICE)' \
+		-derivedDataPath $(IOS_DERIVED) \
+		-allowProvisioningUpdates \
+		-quiet
+	xcrun devicectl device install app --device $(IOS_DEVICE) $(IOS_DEVICE_APP)
+	@bundle_id="$$(plutil -extract CFBundleIdentifier raw $(IOS_DEVICE_APP)/Info.plist)"; \
+	xcrun devicectl device process launch --device $(IOS_DEVICE) "$$bundle_id" || { \
+		echo; \
+		echo "Installed, but the launch was refused. Unlock the phone, and if it says the"; \
+		echo "profile is untrusted, trust your Apple ID under Settings > General >"; \
+		echo "VPN & Device Management. Then run this again, or tap Fish on the phone."; \
+		exit 1; }
 
 clean: ## Remove build output and the generated Xcode project
 	rm -rf bin $(IOS_DERIVED) ios/Fish.xcodeproj ios/Fish/Info.plist

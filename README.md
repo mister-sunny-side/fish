@@ -49,7 +49,7 @@ mise run ios:build
 FISH_BASE_URL=https://fish.example.com mise run ios:build
 ```
 
-To run on your iPhone, add your Apple ID in Xcode once, then `mise run ios:device` sets up signing and the server address. [docs/development.md](docs/development.md#on-a-phone) has the details.
+To run on your iPhone, add your Apple ID in Xcode once, then plug it in and `mise run ios:device` sets up signing and the server address, and builds, installs and launches the app. [docs/development.md](docs/development.md#on-a-phone) has the details.
 
 ## What's in the repo
 

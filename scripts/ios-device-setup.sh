@@ -49,10 +49,15 @@ fi
 # Bundle identifier: must be unique to your Apple ID, so add your username.
 FISH_BUNDLE_ID="${FISH_BUNDLE_ID:-tech.sunnyside.fish.$(id -un | tr -cd 'a-zA-Z0-9-' | tr 'A-Z' 'a-z')}"
 
+# "//" starts a comment in .xcconfig files, so write "http:/$()/host".
+# sed rather than ${var/...}: bash 3.2, the macOS default, keeps the
+# backslashes that pattern substitution needs and breaks the URL.
+xcconfig_url="$(printf '%s\n' "$FISH_BASE_URL" | sed 's|//|/$()/|')"
+
 cat >"$out" <<EOF
 // Written by scripts/ios-device-setup.sh for this Mac. Not checked in.
 // Delete it to go back to the simulator defaults in Config.xcconfig.
-FISH_BASE_URL = ${FISH_BASE_URL/\/\//\/\$()\/}
+FISH_BASE_URL = ${xcconfig_url}
 DEVELOPMENT_TEAM = ${DEVELOPMENT_TEAM}
 PRODUCT_BUNDLE_IDENTIFIER = ${FISH_BUNDLE_ID}
 EOF

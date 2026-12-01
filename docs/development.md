@@ -86,14 +86,14 @@ In a Debug build, Hotwire Native logs its navigation activity to the Xcode conso
 
 One-time setup on the Mac: open Xcode > Settings > Accounts and add your Apple ID. A free one works.
 
-Then, with the phone on the same Wi-Fi as the Mac:
+Then plug the phone in and unlock it. It must be on the same Wi-Fi as the Mac.
 
 ```sh
 mise run dev         # terminal 1: the server
-mise run ios:device  # terminal 2: configure the phone build and open Xcode
+mise run ios:device  # terminal 2: configure, build, install and launch on the phone
 ```
 
-`ios:device` writes `ios/Local.xcconfig`, which is not checked in, with:
+`ios:device` first writes `ios/Local.xcconfig`, which is not checked in, with:
 
 - the server address `http://<your Mac's name>.local:8080`, which the phone can reach on your network
 - your signing team, read from the Apple Development certificate Xcode created
@@ -101,14 +101,18 @@ mise run ios:device  # terminal 2: configure the phone build and open Xcode
 
 Override any of them with `FISH_BASE_URL`, `DEVELOPMENT_TEAM` or `FISH_BUNDLE_ID`, for example `FISH_BASE_URL=https://fish.example.com mise run ios:device`. The file survives regenerating the project; delete it to go back to simulator settings.
 
-In Xcode, plug the phone in, choose it as the destination and press Run. The first time, on the phone:
+It then builds a signed app for the first connected phone, installs it and launches it. Set `IOS_DEVICE` to a UDID to pick another phone. The build targets the phone itself rather than any iOS device, so Xcode can register it with your team, which a free Apple ID needs before it can sign.
+
+The first time, on the phone:
 
 1. Tap **Trust** when asked to trust the Mac.
 2. Turn on **Settings > Privacy & Security > Developer Mode**, which restarts the phone.
-3. If the app won't open, approve your Apple ID under **Settings > General > VPN & Device Management**.
+3. If the launch is refused as untrusted, approve your Apple ID under **Settings > General > VPN & Device Management**, then run `mise run ios:device` again.
 4. Tap **Allow** when Fish asks to find devices on your local network.
 
-After that, **Window > Devices and Simulators > Connect via network** in Xcode lets you install without the cable. With a free Apple ID the app stops launching after 7 days; run it from Xcode again to renew it.
+With a free Apple ID the app stops launching after 7 days; run `mise run ios:device` again to renew it.
+
+To run from Xcode instead, for the debugger or console, run `mise run ios:open` after `ios:device` has written `Local.xcconfig`, choose the phone as the destination and press Run. **Window > Devices and Simulators > Connect via network** in Xcode then lets you install without the cable.
 
 ### From the command line
 
@@ -160,7 +164,7 @@ Each run keeps two artifacts for 14 days:
 
 ## Troubleshooting
 
-**The app shows an error page or a blank screen.** The server isn't reachable. Check the server is running. On a phone, check it's on the same Wi-Fi as the Mac, that you allowed local network access, and that macOS allowed incoming connections to the server.
+**The app shows an error page or a blank screen.** The server isn't reachable. Check the server is running. On a phone, check it's on the same Wi-Fi as the Mac, that you allowed local network access under Settings > Privacy & Security > Local Network, and that macOS allowed incoming connections to the server.
 
 **The submit form opens as a normal screen instead of a sheet.** The navigation rules didn't load. Check the Xcode console for path configuration messages, and that <http://localhost:8080/configurations/ios_v1.json> returns the rules.
 
