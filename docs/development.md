@@ -84,27 +84,35 @@ In a Debug build, Hotwire Native logs its navigation activity to the Xcode conso
 
 ### On a phone
 
-With the phone plugged in, unlocked, trusting this Mac and in Developer Mode:
+One-time setup on the Mac: open Xcode > Settings > Accounts and add your Apple ID. A free one works.
+
+Then plug the phone in and unlock it. It must be on the same Wi-Fi as the Mac.
 
 ```sh
-mise run dev                                         # terminal 1: the server
-DEVELOPMENT_TEAM=ABCDE12345 mise run ios:device      # terminal 2: build, install and launch
+mise run dev         # terminal 1: the server
+mise run ios:device  # terminal 2: configure, build, install and launch on the phone
 ```
 
-`make ios-device DEVELOPMENT_TEAM=ABCDE12345` does the same. Your team ID is in Xcode under Settings > Accounts; a free Apple ID's Personal Team is enough to run on your own phone, while TestFlight needs the paid developer program.
+`ios:device` first writes `ios/Local.xcconfig`, which is not checked in, with:
 
-The target:
+- the server address `http://<your Mac's name>.local:8080`, which the phone can reach on your network
+- your signing team, read from the Apple Development certificate Xcode created
+- a bundle identifier unique to you, `tech.sunnyside.fish.<your username>`
 
-- **Points the app at the Mac.** A phone can't reach the Mac's `localhost`, so the build uses the Mac's local-network address, such as `http://192.168.1.20:8080`. The phone must be on the same Wi-Fi. Set `FISH_DEVICE_URL` to use another server, such as a deployed one over HTTPS. Plain HTTP is allowed for local-network addresses only.
-- **Signs the build** with `DEVELOPMENT_TEAM` and registers the phone with that team. The bundle identifier defaults to `tech.sunnyside.fish.<team ID>`, because identifiers are global and the placeholder in `project.yml` may be taken; set `FISH_BUNDLE_ID` to choose another. Nothing is written to `project.yml`.
-- **Installs and launches** on the first connected phone. Set `IOS_DEVICE` to a UDID to pick another.
+Override any of them with `FISH_BASE_URL`, `DEVELOPMENT_TEAM` or `FISH_BUNDLE_ID`, for example `FISH_BASE_URL=https://fish.example.com mise run ios:device`. The file survives regenerating the project; delete it to go back to simulator settings.
 
-The first time, two prompts appear on the phone:
+It then builds a signed app for the first connected phone, installs it and launches it. Set `IOS_DEVICE` to a UDID to pick another phone. The build targets the phone itself rather than any iOS device, so Xcode can register it with your team, which a free Apple ID needs before it can sign.
 
-1. **The launch is refused** with "profile has not been explicitly trusted". On the phone, open Settings > General > VPN & Device Management, choose your Apple ID under Developer App and trust it, then run the task again. Free-team builds stop opening after 7 days; run the task again to renew.
-2. **"Fish would like to find and connect to devices on your local network."** Allow it, or the app can't reach the server.
+The first time, on the phone:
 
-To run from Xcode instead, run `mise run ios:open`, set your team and a unique bundle identifier under Signing & Capabilities, and set `FISH_BASE_URL` in `ios/project.yml` to the Mac's address. Those Xcode settings are lost on the next `ios:gen`.
+1. Tap **Trust** when asked to trust the Mac.
+2. Turn on **Settings > Privacy & Security > Developer Mode**, which restarts the phone.
+3. If the launch is refused as untrusted, approve your Apple ID under **Settings > General > VPN & Device Management**, then run `mise run ios:device` again.
+4. Tap **Allow** when Fish asks to find devices on your local network.
+
+With a free Apple ID the app stops launching after 7 days; run `mise run ios:device` again to renew it.
+
+To run from Xcode instead, for the debugger or console, run `mise run ios:open` after `ios:device` has written `Local.xcconfig`, choose the phone as the destination and press Run. **Window > Devices and Simulators > Connect via network** in Xcode then lets you install without the cable.
 
 ### From the command line
 
@@ -156,7 +164,7 @@ Each run keeps two artifacts for 14 days:
 
 ## Troubleshooting
 
-**The app shows an error page or a blank screen.** The server isn't reachable. Check the server is running and that `FISH_BASE_URL` matches where it listens. On a phone, also check it's on the same Wi-Fi as the Mac, that Fish is allowed under Settings > Privacy & Security > Local Network, and that the Mac's address hasn't changed since the build (run `mise run ios:device` again if it has).
+**The app shows an error page or a blank screen.** The server isn't reachable. Check the server is running. On a phone, check it's on the same Wi-Fi as the Mac, that you allowed local network access under Settings > Privacy & Security > Local Network, and that macOS allowed incoming connections to the server.
 
 **The submit form opens as a normal screen instead of a sheet.** The navigation rules didn't load. Check the Xcode console for path configuration messages, and that <http://localhost:8080/configurations/ios_v1.json> returns the rules.
 

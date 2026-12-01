@@ -8,27 +8,16 @@ BIN         := bin/fish
 IOS_DERIVED := ios/build
 IOS_APP     := $(IOS_DERIVED)/Build/Products/Debug-iphonesimulator/Fish.app
 
-# Where the iOS app looks for the server. Override for a phone or a deploy:
+# Where the iOS app looks for the server. It defaults to ios/Config.xcconfig
+# (localhost, for the simulator), or ios/Local.xcconfig if `make ios-device`
+# wrote one. Override for a single build:
 #   make ios-build FISH_BASE_URL=https://fish.example.com
-FISH_BASE_URL ?= http://localhost:8080
+FISH_BASE_URL ?=
 
-# Running on a phone plugged into this Mac (make ios-device). The phone
-# reaches the server at the Mac's local-network address, and the build is
-# signed with your Apple team. A free Apple ID's Personal Team works.
-#   make ios-device DEVELOPMENT_TEAM=ABCDE12345
-# Bundle identifiers are global, so the default adds your team ID to make
-# it one nobody else has registered.
-DEVELOPMENT_TEAM ?=
-FISH_BUNDLE_ID   ?= tech.sunnyside.fish.$(DEVELOPMENT_TEAM)
-FISH_LAN_IP       = $(shell ipconfig getifaddr en0 || ipconfig getifaddr en1)
-FISH_DEVICE_URL  ?= http://$(FISH_LAN_IP):8080
-IOS_DEVICE       ?= $(shell xcrun devicectl list devices --hide-default-columns --columns udid --hide-headers --filter "State == 'connected'" 2>/dev/null | head -1)
-IOS_DEVICE_APP   := $(IOS_DERIVED)/Build/Products/Debug-iphoneos/Fish.app
-
-.PHONY: help run dev build test check fmt ios-gen ios-build ios-device ios-open clean
+.PHONY: help run dev build test check fmt ios-gen ios-build ios-open ios-device clean
 
 help: ## List the available tasks
-	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  %-10s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  %-12s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
 run: ## Run the server on http://localhost:8080
 	go run ./cmd/fish
@@ -63,14 +52,26 @@ ios-build: ios-gen ## Build the iOS app for the simulator (needs Xcode)
 		-derivedDataPath $(IOS_DERIVED) \
 		-quiet \
 		CODE_SIGNING_ALLOWED=NO \
-		FISH_BASE_URL=$(FISH_BASE_URL)
+		$(if $(FISH_BASE_URL),FISH_BASE_URL=$(FISH_BASE_URL))
 	@test -f $(IOS_APP)/ios_v1.json || { echo "ios_v1.json is missing from $(IOS_APP)"; exit 1; }
-	@echo "Built $(IOS_APP)"
+	@url="$$(plutil -extract FishBaseURL raw $(IOS_APP)/Info.plist)"; \
+	case "$$url" in http://?*|https://?*) ;; *) echo "FishBaseURL in the app is '$$url', not a URL"; exit 1;; esac; \
+	echo "Built $(IOS_APP) (server: $$url)"
 
-ios-device: ios-gen ## Build, install and launch the app on a plugged-in iPhone (needs DEVELOPMENT_TEAM)
-	@test -n "$(DEVELOPMENT_TEAM)" || { echo "Set DEVELOPMENT_TEAM to your Apple team ID: make ios-device DEVELOPMENT_TEAM=ABCDE12345"; exit 1; }
+ios-open: ios-gen ## Generate the iOS project and open it in Xcode
+	open ios/Fish.xcodeproj
+
+# The phone to install on: the first connected one, unless IOS_DEVICE is set
+# to a UDID. Only looked up when ios-device runs.
+IOS_DEVICE     ?= $(shell xcrun devicectl list devices --hide-default-columns --columns udid --hide-headers --filter "State == 'connected'" 2>/dev/null | head -1)
+IOS_DEVICE_APP := $(IOS_DERIVED)/Build/Products/Debug-iphoneos/Fish.app
+
+# Builds for the phone itself rather than generic/platform=iOS, so Xcode can
+# register it with the team, which a free Apple ID needs in order to sign.
+ios-device: ## Set up signing and this Mac's address, then build, install and launch on a plugged-in iPhone
+	scripts/ios-device-setup.sh
 	@test -n "$(IOS_DEVICE)" || { echo "No connected iPhone found. Plug it in, unlock it and trust this Mac."; exit 1; }
-	@echo "Building for $(IOS_DEVICE), talking to $(FISH_DEVICE_URL)"
+	$(MAKE) ios-gen
 	xcodebuild build \
 		-project ios/Fish.xcodeproj \
 		-scheme Fish \
@@ -78,16 +79,16 @@ ios-device: ios-gen ## Build, install and launch the app on a plugged-in iPhone 
 		-destination 'id=$(IOS_DEVICE)' \
 		-derivedDataPath $(IOS_DERIVED) \
 		-allowProvisioningUpdates \
-		-quiet \
-		CODE_SIGN_STYLE=Automatic \
-		DEVELOPMENT_TEAM=$(DEVELOPMENT_TEAM) \
-		PRODUCT_BUNDLE_IDENTIFIER=$(FISH_BUNDLE_ID) \
-		FISH_BASE_URL=$(FISH_DEVICE_URL)
+		-quiet
 	xcrun devicectl device install app --device $(IOS_DEVICE) $(IOS_DEVICE_APP)
-	xcrun devicectl device process launch --device $(IOS_DEVICE) $(FISH_BUNDLE_ID)
-
-ios-open: ios-gen ## Generate the iOS project and open it in Xcode
-	open ios/Fish.xcodeproj
+	@bundle_id="$$(plutil -extract CFBundleIdentifier raw $(IOS_DEVICE_APP)/Info.plist)"; \
+	xcrun devicectl device process launch --device $(IOS_DEVICE) "$$bundle_id" || { \
+		echo; \
+		echo "Installed, but the launch was refused. Unlock the phone, and if it says the"; \
+		echo "profile is untrusted, trust your Apple ID under Settings > General >"; \
+		echo "VPN & Device Management. Then run this again, or tap Fish on the phone."; \
+		exit 1; }
 
 clean: ## Remove build output and the generated Xcode project
 	rm -rf bin $(IOS_DERIVED) ios/Fish.xcodeproj ios/Fish/Info.plist
+	@echo "Kept ios/Local.xcconfig if present; delete it to go back to simulator settings."

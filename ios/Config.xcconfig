@@ -1,0 +1,19 @@
+// Build settings for the Fish app, shared by every build.
+//
+// Values here are defaults for the simulator and CI. To build for a phone,
+// run `mise run ios:device`: it writes Local.xcconfig (not checked in) with
+// your Mac's address and your signing team, which override these.
+
+// Where the app finds the Fish server. The simulator shares the Mac's
+// network, so localhost reaches `mise run dev`.
+// "//" starts a comment in .xcconfig files, hence the $() between slashes.
+FISH_BASE_URL = http:/$()/localhost:8080
+
+// Placeholder identifier. Local.xcconfig may replace it with one your
+// Apple ID can sign.
+PRODUCT_BUNDLE_IDENTIFIER = tech.sunnyside.fish
+
+CODE_SIGN_STYLE = Automatic
+
+// Optional per-developer overrides. The ? means a missing file is fine.
+#include? "Local.xcconfig"
