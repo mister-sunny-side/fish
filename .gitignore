@@ -1,5 +1,8 @@
 # Go
 /bin/
+*.test
+*.out
+coverage.*
 
 # iOS: the Xcode project and Info.plist are generated from ios/project.yml
 /ios/Fish.xcodeproj/
@@ -8,8 +11,21 @@
 DerivedData/
 xcuserdata/
 *.xcuserstate
+.swiftpm/
+*.ipa
+*.dSYM.zip
+
+# Secrets and signing material: never commit these
+.env
+.env.*
+*.p12
+*.pem
+*.mobileprovision
+*.provisionprofile
+AuthKey_*.p8
 
 # OS and editors
 .DS_Store
 .idea/
 .vscode/
+*.swp
